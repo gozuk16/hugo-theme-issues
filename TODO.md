@@ -63,6 +63,17 @@
 - [ ] `head.html` / `baseof-inline.js` / `main.css` を InstantMeiliSearch ベースに差し替え
 - [ ] pagefind 撤去・`README.md` 手順更新
 
+## コメントのアバター表示（Gravatar・ローカル画像・頭文字）
+
+- [x] `_partials/avatar.html` を追加（icon が空・読み込み失敗のとき頭文字を丸に入れて表示）
+- [x] `shortcodes/comment.html` を avatar パーシャルで描画
+- [x] `main.css` にアバター・頭文字のスタイルを追加
+- [x] `testdata/avatar-site` と `make test-avatar` を追加
+- [x] README.md・CHANGELOG.md を更新
+- [x] migrate_jira-cloud で移行し、hugo-jira サイトで表示を確認
+- [x] レビュー指摘の反映（コントラスト、Makefile の後始末とテーマ名への依存、コメントごとの検証、頭文字の判定）
+- [x] ブランチ作成・コミット・PR作成
+
 ## ドキュメントとテストの整備
 
 - [ ] TODO.mdを最新状況に更新
