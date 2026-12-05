@@ -1,0 +1,5 @@
+# アバター表示のテスト用サイト（make test-avatar で使う）
+baseURL = 'http://example.org/sub/'
+locale = 'ja-jp'
+title = 'avatar test'
+disableKinds = ['taxonomy', 'term', 'RSS', 'sitemap']

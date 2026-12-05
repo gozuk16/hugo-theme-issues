@@ -1,0 +1,6 @@
+src="https://gravatar.com/avatar/0123abcd?s=48&amp;d=404"
+src="/sub/avatars/local-user.png"
+aria-hidden="true">山</span>
+aria-hidden="true">TY</span>
+aria-hidden="true" hidden>GU</span>
+aria-hidden="true">?</span>

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- コメントのアバター表示を `_partials/avatar.html` に切り出し、`icon` がないときや画像を読み込めないときは名前の頭文字を丸に入れて表示するよう変更（これまでは壊れた画像になっていた）
+  - `icon` にサイト内の相対パス（例: `avatars/<accountId>.png`）を渡すと `relURL` で baseURL を付けて参照する
+  - 画像は `loading="lazy"`・`referrerpolicy="no-referrer"` で読み込む
+- README.md の comment ショートコードの説明を実際のパラメータ（`icon`・`name`・`created`・`reply`）に合わせて修正
+
+### Added
+- `make test-avatar`: `testdata/avatar-site` をビルドし、Gravatar・ローカル画像・頭文字（日本語・英字・名前なし・返信）の出力を確認するテスト。`make test` からも実行する
+
 ### Fixed
 - issue key ダイレクトジャンプが動作しない不具合を修正: pagefind-ui が input の Enter イベントを `stopPropagation` するため、MutationObserver で input 生成を待ち、直接 keydown リスナーを付ける方式に変更
 - issue key ダイレクトジャンプが小文字・混在大小文字の入力（例: `kt-1`, `Kt-1`）で動作しない不具合を修正: 判定前に `toUpperCase()` を適用し大小文字を統一

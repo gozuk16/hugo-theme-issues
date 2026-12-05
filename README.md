@@ -287,10 +287,19 @@ hugo server
 JIRAのコメントを表示するためのショートコード：
 
 ```markdown
-{{< comment author="user@example.com" date="2024-01-15" >}}
+{{< comment icon="https://gravatar.com/avatar/<hash>?s=48&d=404" name="山田 太郎" created="2024-01-15 10:00:00" >}}
 コメント本文
 {{< /comment >}}
 ```
+
+| パラメータ | 内容 |
+|---|---|
+| `name` | 投稿者の表示名。返信のときは先頭に `↩️ ` が付く |
+| `icon` | アバター画像の URL（Gravatar など）、またはサイト内の相対パス（例: `avatars/<accountId>.png`）。相対パスは `relURL` で baseURL を付けて参照する。省略可 |
+| `created` | 投稿日時 |
+| `reply` | 返信のとき `"true"`。字下げして表示する |
+
+アバターは `_partials/avatar.html` で描画する。`icon` が空のとき、または画像の読み込みに失敗したときは、名前の頭文字を丸に入れて表示する。頭文字は、英字の名前なら先頭と末尾の語から 2 文字（例: `Taro Yamada` → `TY`）、それ以外は先頭の 1 文字（例: `山田 太郎` → `山`）を使う。丸の色は名前から決まる。
 
 ### スタイリング
 

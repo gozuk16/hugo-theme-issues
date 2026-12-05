@@ -1,0 +1,34 @@
+{{- /*
+  ユーザーのアバターを表示する。
+  引数（dict）:
+    name : 表示名（頭文字の生成に使う。返信マーク "↩️ " は除く）
+    icon : 画像の URL またはサイト内の相対パス（空なら頭文字を表示）
+    class: img に付ける追加クラス（省略可）
+  icon が空のとき、または画像の読み込みに失敗したときは、名前の頭文字を丸に入れて表示する。
+*/ -}}
+{{- $name := .name | default "" | replaceRE `^↩️\s*` "" | strings.TrimSpace -}}
+{{- $icon := .icon | default "" | strings.TrimSpace -}}
+{{- $class := .class | default "" -}}
+{{- $words := slice -}}
+{{- range split $name " " -}}
+  {{- with strings.TrimSpace . }}{{ $words = $words | append . }}{{ end -}}
+{{- end -}}
+{{- $initials := "?" -}}
+{{- with $words -}}
+  {{- $first := index . 0 -}}
+  {{- $initials = substr $first 0 1 -}}
+  {{- /* 英字の名前は先頭と末尾の語の頭文字を使う（例: "Taro Yamada" → "TY"） */ -}}
+  {{- if and (gt (len .) 1) (findRE `^[A-Za-z]` $first) -}}
+    {{- $last := index . (sub (len .) 1) -}}
+    {{- if findRE `^[A-Za-z]` $last }}{{ $initials = printf "%s%s" $initials (substr $last 0 1) }}{{ end -}}
+  {{- end -}}
+  {{- $initials = upper $initials -}}
+{{- end -}}
+{{- $hue := mod (hash.FNV32a $name) 360 -}}
+<span class="avatar">
+  {{- with $icon -}}
+  <img src="{{ . | relURL }}" class="avatar-img{{ with $class }} {{ . }}{{ end }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false" />
+  {{- end -}}
+  <span class="avatar-initials" style="background-color: hsl({{ $hue }}, 45%, 42%)" aria-hidden="true"{{ if $icon }} hidden{{ end }}>{{ $initials }}</span>
+</span>
+{{- /* 末尾の改行を出さない */ -}}

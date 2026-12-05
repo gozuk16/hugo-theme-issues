@@ -1,4 +1,4 @@
-.PHONY: help server build clean test lint
+.PHONY: help server build clean test test-avatar lint
 .DEFAULT_GOAL := help
 
 # 変数定義
@@ -34,6 +34,23 @@ test: ## テーマが正しく動作するか確認
 	@echo "Building theme..."
 	$(HUGO) --source $(SOURCE) --quiet
 	@echo "✓ Theme build successful"
+	@$(MAKE) --no-print-directory test-avatar
+
+# アバター表示（Gravatar・ローカル画像・頭文字）のテスト
+AVATAR_SITE := testdata/avatar-site
+test-avatar: ## アバター表示のテスト用サイトをビルドして出力を確認
+	@echo "Checking avatar rendering..."
+	@out=$$(mktemp -d) && \
+	  $(HUGO) --quiet --source $(AVATAR_SITE) --themesDir ../../.. --theme $(notdir $(CURDIR)) --destination $$out && \
+	  html=$$out/test/test-1/index.html && \
+	  fail=0 && \
+	  while IFS= read -r line; do \
+	    [ -z "$$line" ] && continue; \
+	    if ! grep -qF -- "$$line" $$html; then echo "✗ not found: $$line"; fail=1; fi; \
+	  done < $(AVATAR_SITE)/expected.txt && \
+	  rm -rf $$out && \
+	  if [ $$fail -ne 0 ]; then exit 1; fi
+	@echo "✓ Avatar rendering OK"
 
 # Markdownをチェック（簡易版）
 lint: ## ドキュメントの構文をチェック
