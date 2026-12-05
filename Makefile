@@ -37,19 +37,24 @@ test: ## テーマが正しく動作するか確認
 	@$(MAKE) --no-print-directory test-avatar
 
 # アバター表示（Gravatar・ローカル画像・頭文字）のテスト
+# テーマのディレクトリ名に依存しないよう、一時ディレクトリの themes/ にシンボリックリンクを置いてビルドする
 AVATAR_SITE := testdata/avatar-site
 test-avatar: ## アバター表示のテスト用サイトをビルドして出力を確認
 	@echo "Checking avatar rendering..."
-	@out=$$(mktemp -d) && \
-	  $(HUGO) --quiet --source $(AVATAR_SITE) --themesDir ../../.. --theme $(notdir $(CURDIR)) --destination $$out && \
-	  html=$$out/test/test-1/index.html && \
-	  fail=0 && \
-	  while IFS= read -r line; do \
-	    [ -z "$$line" ] && continue; \
-	    if ! grep -qF -- "$$line" $$html; then echo "✗ not found: $$line"; fail=1; fi; \
-	  done < $(AVATAR_SITE)/expected.txt && \
-	  rm -rf $$out && \
-	  if [ $$fail -ne 0 ]; then exit 1; fi
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+	  mkdir -p "$$tmp/themes" && ln -s "$(CURDIR)" "$$tmp/themes/theme-under-test" && \
+	  $(HUGO) --quiet --source "$(AVATAR_SITE)" --themesDir "$$tmp/themes" --theme theme-under-test --destination "$$tmp/public" && \
+	  grep -o '<span class="avatar">.*' "$$tmp/public/test/test-1/index.html" > "$$tmp/actual.txt" && \
+	  grep -v '^#' "$(AVATAR_SITE)/expected.txt" > "$$tmp/expected.txt" && \
+	  want=$$(wc -l < "$$tmp/expected.txt" | tr -d ' ') && got=$$(wc -l < "$$tmp/actual.txt" | tr -d ' ') && \
+	  if [ "$$want" != "$$got" ]; then echo "✗ avatar count: want $$want, got $$got"; exit 1; fi && \
+	  fail=0 && i=0 && \
+	  while IFS= read -r pattern; do \
+	    i=$$((i+1)); line=$$(sed -n "$${i}p" "$$tmp/actual.txt"); \
+	    if ! printf '%s\n' "$$line" | grep -qE -- "$$pattern"; then echo "✗ comment $$i: /$$pattern/ not in: $$line"; fail=1; fi; \
+	  done < "$$tmp/expected.txt" && \
+	  if grep -qF '<script>x</script>' "$$tmp/public/test/test-1/index.html"; then echo "✗ name is not escaped"; fail=1; fi && \
+	  [ $$fail -eq 0 ]
 	@echo "✓ Avatar rendering OK"
 
 # Markdownをチェック（簡易版）

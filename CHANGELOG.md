@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - コメントのアバター表示を `_partials/avatar.html` に切り出し、`icon` がないときや画像を読み込めないときは名前の頭文字を丸に入れて表示するよう変更（これまでは壊れた画像になっていた）
   - `icon` にサイト内の相対パス（例: `avatars/<accountId>.png`）を渡すと `relURL` で baseURL を付けて参照する
   - 画像は `loading="lazy"`・`referrerpolicy="no-referrer"` で読み込む
+  - 頭文字は、ラテン文字の名前なら先頭と末尾の語から 2 文字、それ以外は最初の文字か数字 1 文字。文字も数字もない名前は `?`
+  - 丸の背景色は名前から決まり、白文字とのコントラスト比はどの色でも 4.5:1 以上（WCAG AA）
 - README.md の comment ショートコードの説明を実際のパラメータ（`icon`・`name`・`created`・`reply`）に合わせて修正
 
 ### Added
-- `make test-avatar`: `testdata/avatar-site` をビルドし、Gravatar・ローカル画像・頭文字（日本語・英字・名前なし・返信）の出力を確認するテスト。`make test` からも実行する
+- `make test-avatar`: `testdata/avatar-site` をビルドし、Gravatar・ローカル画像・頭文字（日本語・ラテン文字・返信・名前なし・空白だけ・絵文字）の出力と、不正な icon・name のエスケープを、コメントごとに確認するテスト。`make test` からも実行する
 
 ### Fixed
 - issue key ダイレクトジャンプが動作しない不具合を修正: pagefind-ui が input の Enter イベントを `stopPropagation` するため、MutationObserver で input 生成を待ち、直接 keydown リスナーを付ける方式に変更

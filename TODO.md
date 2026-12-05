@@ -70,8 +70,8 @@
 - [x] `main.css` にアバター・頭文字のスタイルを追加
 - [x] `testdata/avatar-site` と `make test-avatar` を追加
 - [x] README.md・CHANGELOG.md を更新
-- [ ] migrate_jira-cloud で移行し、hugo-jira サイトで表示を確認
-- [ ] レビュー指摘の反映
+- [x] migrate_jira-cloud で移行し、hugo-jira サイトで表示を確認
+- [x] レビュー指摘の反映（コントラスト、Makefile の後始末とテーマ名への依存、コメントごとの検証、頭文字の判定）
 - [ ] ブランチ作成・コミット・PR作成
 
 ## ドキュメントとテストの整備

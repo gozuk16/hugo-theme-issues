@@ -1,34 +1,37 @@
 {{- /*
   ユーザーのアバターを表示する。
   引数（dict）:
-    name : 表示名（頭文字の生成に使う。返信マーク "↩️ " は除く）
-    icon : 画像の URL またはサイト内の相対パス（空なら頭文字を表示）
+    name : 表示名（頭文字の生成に使う。返信の印 "↩️ " は除く）
+    icon : 画像の URL（http/https）またはサイト内の相対パス（空なら頭文字を表示）
     class: img に付ける追加クラス（省略可）
-  icon が空のとき、または画像の読み込みに失敗したときは、名前の頭文字を丸に入れて表示する。
+  icon が空のとき、または画像の読み込みに失敗したとき（onerror）は、名前の頭文字を丸に入れて表示する。
 */ -}}
-{{- $name := .name | default "" | replaceRE `^↩️\s*` "" | strings.TrimSpace -}}
+{{- $name := .name | default "" | replaceRE `^↩\x{FE0F}?\s*` "" | strings.TrimSpace -}}
 {{- $icon := .icon | default "" | strings.TrimSpace -}}
 {{- $class := .class | default "" -}}
 {{- $words := slice -}}
-{{- range split $name " " -}}
-  {{- with strings.TrimSpace . }}{{ $words = $words | append . }}{{ end -}}
+{{- range split (replaceRE `[\s\x{00A0}\x{3000}]+` " " $name) " " -}}
+  {{- with . }}{{ $words = $words | append . }}{{ end -}}
 {{- end -}}
+{{- /* 頭文字は文字か数字に限る（記号や絵文字だけの名前は "?"） */ -}}
 {{- $initials := "?" -}}
 {{- with $words -}}
   {{- $first := index . 0 -}}
-  {{- $initials = substr $first 0 1 -}}
-  {{- /* 英字の名前は先頭と末尾の語の頭文字を使う（例: "Taro Yamada" → "TY"） */ -}}
-  {{- if and (gt (len .) 1) (findRE `^[A-Za-z]` $first) -}}
+  {{- with findRE `[\p{L}\p{N}]` $first 1 }}{{ $initials = index . 0 }}{{ end -}}
+  {{- /* ラテン文字の名前は先頭と末尾の語の頭文字を使う（例: "Taro Yamada" → "TY"） */ -}}
+  {{- if and (gt (len .) 1) (findRE `^\p{Latin}` $first) -}}
     {{- $last := index . (sub (len .) 1) -}}
-    {{- if findRE `^[A-Za-z]` $last }}{{ $initials = printf "%s%s" $initials (substr $last 0 1) }}{{ end -}}
+    {{- with findRE `^\p{Latin}` $last 1 }}{{ $initials = printf "%s%s" $initials (index . 0) }}{{ end -}}
   {{- end -}}
   {{- $initials = upper $initials -}}
 {{- end -}}
+{{- /* 白文字とのコントラスト比が全色相で 4.5:1 以上になる明度 */ -}}
 {{- $hue := mod (hash.FNV32a $name) 360 -}}
 <span class="avatar">
   {{- with $icon -}}
-  <img src="{{ . | relURL }}" class="avatar-img{{ with $class }} {{ . }}{{ end }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false" />
+  {{- /* onerror は直後の .avatar-initials を表示する（JavaScript が無効なら頭文字には切り替わらない） */ -}}
+  <img src="{{ . | relURL }}" class="avatar-img{{ with $class }} {{ . }}{{ end }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.querySelector('.avatar-initials').hidden=false" />
   {{- end -}}
-  <span class="avatar-initials" style="background-color: hsl({{ $hue }}, 45%, 42%)" aria-hidden="true"{{ if $icon }} hidden{{ end }}>{{ $initials }}</span>
+  <span class="avatar-initials" style="background-color: hsl({{ $hue }}, 45%, 32%)" aria-hidden="true"{{ if $icon }} hidden{{ end }}>{{ $initials }}</span>
 </span>
 {{- /* 末尾の改行を出さない */ -}}

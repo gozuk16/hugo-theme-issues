@@ -24,3 +24,19 @@ reply
 {{< comment name="" created="2026-01-01 10:00:00" >}}
 noname
 {{< /comment >}}
+
+{{< comment name="   " created="2026-01-01 10:00:00" >}}
+spaces
+{{< /comment >}}
+
+{{< comment name="Éric Dupont" created="2026-01-01 10:00:00" >}}
+latin
+{{< /comment >}}
+
+{{< comment name="🇯🇵 Flag" created="2026-01-01 10:00:00" >}}
+emoji
+{{< /comment >}}
+
+{{< comment icon="javascript:alert(1)" name=`"><script>x</script>` created="2026-01-01 10:00:00" >}}
+xss
+{{< /comment >}}
