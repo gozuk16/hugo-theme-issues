@@ -1,0 +1,11 @@
+# コメントごとのアバターの出力（<span class="avatar"> の行）に対する正規表現（grep -E）。
+# 1 行目が 1 件目のコメントに対応する。件数も一致しなければならない。
+src="https://gravatar\.com/avatar/0123abcd\?s=48&amp;d=404".*onerror=.*aria-hidden="true" hidden>GU</span>
+src="/sub/avatars/local-user\.png".*onerror=.*aria-hidden="true" hidden>LU</span>
+^[^<]*<span class="avatar"><span class="avatar-initials" [^>]*aria-hidden="true">山</span>
+aria-hidden="true">TY</span>
+aria-hidden="true">\?</span>
+aria-hidden="true">\?</span>
+aria-hidden="true">ÉD</span>
+aria-hidden="true">\?</span>
+src="#ZgotmplZ".*aria-hidden="true" hidden>S</span>
